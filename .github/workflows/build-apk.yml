@@ -37,12 +37,12 @@ jobs:
           name: QuanLyVanBan-apk
           path: app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Đăng APK bản 2.1 lên mục Releases
+      - name: Đăng APK bản 2.2 lên mục Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk QuanLyVanBan-2.1.apk
-          gh release delete apk-v2.1 --yes --cleanup-tag || true
-          gh release create apk-v2.1 QuanLyVanBan-2.1.apk \
-            --title "Quản lý văn bản 2.1 (build #${{ github.run_number }})" \
-            --notes "Tải file QuanLyVanBan-2.1.apk, mở file để cài đặt trên máy tính bảng. Mã ứng dụng vn.qlvb.app21: cài song song với bản 2.0 và 1.x. Dữ liệu không tự chuyển: xuất sao lưu JSON ở bản cũ rồi khôi phục ở bản 2.1."
+          cp app/build/outputs/apk/debug/app-debug.apk QuanLyVanBan-2.2.apk
+          gh release delete apk-v2.2 --yes --cleanup-tag || true
+          gh release create apk-v2.2 QuanLyVanBan-2.2.apk \
+            --title "Quản lý văn bản 2.2 (build #${{ github.run_number }})" \
+            --notes "Tải file QuanLyVanBan-2.2.apk, mở file để cài đặt trên máy tính bảng. Mã ứng dụng vn.qlvb.app22: cài song song với bản 2.1, 2.0 và 1.x. Dữ liệu không tự chuyển: xuất sao lưu JSON ở bản cũ rồi khôi phục ở bản 2.2."

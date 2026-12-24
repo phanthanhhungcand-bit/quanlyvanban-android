@@ -7,12 +7,12 @@ android {
     compileSdk 35
 
     defaultConfig {
-        // Mã ứng dụng riêng cho bản 2.1: cài song song với bản 2.0 và 1.x, không ghi đè dữ liệu của các bản cũ
-        applicationId 'vn.qlvb.app21'
+        // Mã ứng dụng riêng cho bản 2.2: cài song song với bản 2.1, 2.0 và 1.x, không ghi đè dữ liệu của các bản cũ
+        applicationId 'vn.qlvb.app22'
         minSdk 26
         targetSdk 35
-        versionCode 4
-        versionName '2.1'
+        versionCode 5
+        versionName '2.2'
     }
 
     signingConfigs {

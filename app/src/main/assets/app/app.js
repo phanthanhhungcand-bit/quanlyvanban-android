@@ -1,4 +1,4 @@
-/* Quản lý văn bản & công việc 2.1 — chạy offline trên máy tính bảng Android hoặc máy tính (mở index.html).
+/* Quản lý văn bản & công việc 2.2 — chạy offline trên máy tính bảng Android hoặc máy tính (mở index.html).
    Dữ liệu lưu trong bộ nhớ trình duyệt/ứng dụng trên máy. Sổ văn bản mật được mã hóa AES-GCM bằng mật khẩu sổ mật. */
 (() => {
 'use strict';
@@ -431,7 +431,7 @@ function renderDash() {
       ? `<div class="cards">${meets.map(meetingCard).join('')}</div>`
       : emptyHTML('Không có lịch họp trong 7 ngày tới.')}
     <p class="muted" style="margin-top:18px">Có ${ag.length} việc đang mở có hạn xử lý. Chạm vào một việc để xem chi tiết.</p>
-    <p class="muted" style="font-size:13px">Quản lý văn bản 2.1</p>`;
+    <p class="muted" style="font-size:13px">Quản lý văn bản 2.2</p>`;
 }
 
 /* ================= Danh sách có lọc ================= */
@@ -1465,7 +1465,7 @@ function openData() {
   const n = (k) => (S[k] || []).length;
   openDialog(`
     <h3>Dữ liệu &amp; sao lưu</h3>
-    <p class="muted" style="margin:4px 0 0">Quản lý văn bản 2.1</p>
+    <p class="muted" style="margin:4px 0 0">Quản lý văn bản 2.2</p>
     <p class="muted">Dữ liệu được lưu ngay trên máy này. Nên xuất sao lưu định kỳ.</p>
     <p>Văn bản đến <b>${n('incoming')}</b> · Văn bản đi <b>${n('outgoing')}</b> · Văn bản mật <b>${n('secret')}</b> · Công việc <b>${n('tasks')}</b> · Lịch họp <b>${n('meetings')}</b> · Cán bộ <b>${n('staff')}</b></p>
     <div class="actions-col">

@@ -3,6 +3,11 @@
 Ứng dụng là vỏ WebView bọc giao diện web (thư mục `app/src/main/assets/app`).
 Chạy hoàn toàn offline, không có quyền Internet. Dữ liệu lưu trên máy.
 
+## Phiên bản 2.2
+- Tên ứng dụng: **Quản lý văn bản 2.2**, mã ứng dụng `vn.qlvb.app22`, file `QuanLyVanBan-2.2.apk`, thẻ phát hành `apk-v2.2`.
+- Nội dung giống bản 2.1, với nút **📷 Chụp văn bản đến** nằm ngay trên thanh công cụ Văn bản đến và trên trang Tổng quan.
+- Bản 2.1 (`vn.qlvb.app21`, thẻ `apk-v2.1`) vẫn giữ nguyên và cài song song được. Dữ liệu không tự chuyển giữa các bản: xuất sao lưu JSON rồi khôi phục.
+
 ## Phiên bản 2.1
 - Tên ứng dụng: **Quản lý văn bản 2.1**, mã ứng dụng `vn.qlvb.app21`, file `QuanLyVanBan-2.1.apk`.
 - Cài **song song** với bản 2.0 và 1.x (khác mã ứng dụng). Mỗi bản có dữ liệu riêng.
