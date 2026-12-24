@@ -14,6 +14,8 @@ function getOcr() {
       corePath: V + 'tesseract/core/',
       langPath: V + 'tesseract/lang/',
       cacheMethod: 'none',
+      // Dữ liệu ngôn ngữ đã giải nén sẵn (vie.traineddata): Android tự giải nén file .gz khi đóng APK nên không dùng gzip nữa.
+      gzip: false,
       logger: (m) => { if (m.status === 'recognizing text') ocrProgress(Math.round(m.progress * 100)); },
     }).catch((e) => { ocrPromise = null; throw e; });
   }
