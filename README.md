@@ -3,6 +3,22 @@
 Ứng dụng là vỏ WebView bọc giao diện web (thư mục `app/src/main/assets/app`).
 Chạy hoàn toàn offline, không có quyền Internet. Dữ liệu lưu trên máy.
 
+## Phiên bản 2.1
+- Tên ứng dụng: **Quản lý văn bản 2.1**, mã ứng dụng `vn.qlvb.app21`, file `QuanLyVanBan-2.1.apk`.
+- Cài **song song** với bản 2.0 và 1.x (khác mã ứng dụng). Mỗi bản có dữ liệu riêng.
+- Dữ liệu không tự chuyển. Ở bản cũ, bấm **Dữ liệu → Xuất sao lưu đầy đủ (.json)** hoặc **Xuất ra Excel**; ở bản 2.1, bấm **Dữ liệu → Khôi phục từ file sao lưu (.json)** hoặc **Nhập từ file Excel (.xlsx)**.
+- Nội dung chính:
+  - **Văn bản đến**: số đến tự cấp theo năm; độ mật (văn bản có dấu Mật, Tối mật, Tuyệt mật không vào sổ không mật); thời hạn báo cáo nhắc việc. Chụp ảnh hoặc chọn PDF/DOCX để tự điền số, cơ quan ban hành, ngày, trích yếu, độ mật.
+  - **Văn bản đi**: mỗi loại văn bản là một sổ đánh số riêng theo năm; ký hiệu tự ghép (ví dụ `15A/CV-CAX`); có thể nhập "số đã cấp trước" cho từng sổ; sửa số đã cấp phải nhập mật khẩu cấp số.
+  - **Sổ văn bản mật**: mã hóa AES-GCM, khóa bằng mật khẩu sổ mật (ít nhất 10 ký tự, có ít nhất 3 loại: chữ thường, chữ hoa, số, ký tự đặc biệt). Sổ tự khóa sau 10 phút không thao tác. Sổ mật không xuất ra file dạng rõ.
+  - **Công việc**: lặp lại theo tuần, tháng, quý, 6 tháng, năm (hoàn thành kỳ này thì tự tạo kỳ sau); **Lịch họp**; nhắc việc quá hạn, sắp đến hạn và lịch họp khi mở ứng dụng.
+  - **In sổ theo tuần** và **Xuất Excel** theo khoảng ngày.
+
+> **Quan trọng:** ứng dụng không lưu mật khẩu sổ mật. Nếu quên mật khẩu, sổ mật không thể đọc lại. Hãy ghi mật khẩu ở nơi an toàn.
+
+### Gỡ bản cũ (nếu muốn)
+Mở **Cài đặt → Ứng dụng**, chọn bản cũ (Văn bản 2.0 hoặc Văn bản & Công việc 1.x), bấm **Gỡ cài đặt** sau khi đã xuất sao lưu.
+
 ## Phiên bản 2.0
 - Tên ứng dụng: **Quản lý văn bản 2.0**, mã ứng dụng `vn.qlvb.app2`, file `QuanLyVanBan-2.0.apk`.
 - Cài **song song** với bản 1.x (khác mã ứng dụng), nên không ghi đè bản cũ.

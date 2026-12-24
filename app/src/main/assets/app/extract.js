@@ -124,7 +124,7 @@ const isUpper = (l) => /[A-ZÀ-ỸĐ]/.test(l) && !/[a-zà-ỹđ]/.test(l);
 function parseDoc(raw) {
   const text = String(raw || '').replace(/\r/g, '');
   const lines = text.split('\n').map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
-  const out = { soKyHieu: '', ngayVB: '', coQuanGui: '', trichYeu: '', loai: '', mucDo: 'Thường', thieu: [] };
+  const out = { soKyHieu: '', ngayVB: '', coQuanGui: '', trichYeu: '', loai: '', mucDo: 'Thường', doMat: 'Thường', thieu: [] };
 
   // 1. Số / ký hiệu (dòng bắt đầu bằng "Số:", chấp nhận OCR đọc sai dấu)
   const sIdx = lines.findIndex((l) => /^\W{0,3}S\S{0,2}\s*[:.]/i.test(l));
@@ -172,6 +172,13 @@ function parseDoc(raw) {
   else if (/CÔNG VĂN|CONG VAN|V\/V/.test(top) || out.soKyHieu) out.loai = 'Công văn';
   if (/HỎA TỐC|HOA TOC/.test(top)) out.mucDo = 'Hỏa tốc';
   else if (/THƯỢNG KHẨN|\bKH\S{1,2}N\b/.test(top)) out.mucDo = 'Khẩn';
+
+  // 6. Độ mật: dấu MẬT thường ghi thành dòng riêng ở góc trên bên phải. Chỉ xét 8 dòng đầu để tránh nhầm với "bảo mật" trong nội dung.
+  const head8 = lines.slice(0, 8).map((l) => l.toUpperCase());
+  const hasLine = (re) => head8.some((l) => re.test(l));
+  if (hasLine(/TUY(Ệ|E)T\s*M(Ậ|A)T/)) out.doMat = 'Tuyệt mật';
+  else if (hasLine(/T(Ố|O)I\s*M(Ậ|A)T/)) out.doMat = 'Tối mật';
+  else if (hasLine(/^\W{0,3}M(Ậ|A)T\W{0,3}$/)) out.doMat = 'Mật';
 
   if (!out.soKyHieu) out.thieu.push('số/ký hiệu');
   if (!out.ngayVB) out.thieu.push(out.ghiChuNgay ? 'năm ban hành (' + out.ghiChuNgay + ')' : 'ngày ban hành');

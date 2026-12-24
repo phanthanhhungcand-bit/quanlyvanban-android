@@ -3,6 +3,7 @@
   --brand:#1e3a5f; --brand-2:#2b6cb0; --red:#b42318; --red-bg:#fde8e6;
   --amber:#8a5a00; --amber-bg:#fff3d6; --green:#1e6b45; --green-bg:#e1f5ea;
   --blue:#1d4f91; --blue-bg:#e3eefb; --gray:#4b5565; --gray-bg:#eceff3; --radius:14px;
+  --seal:#8a1c1c;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -130,3 +131,23 @@ form.grid2{display:grid;grid-template-columns:1fr;gap:12px}
 /* ---------- Trích xuất ---------- */
 .notice{background:#eef6ff;border:1px solid #cfe2fb;color:#1d4f91;border-radius:12px;padding:12px 14px;margin:6px 0 12px;font-size:15px}
 pre.raw{white-space:pre-wrap;word-break:break-word;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:10px;max-height:240px;overflow:auto;margin:6px 0}
+.chip-so{display:inline-block;font-size:12px;font-weight:650;padding:3px 9px;border-radius:99px;background:#fff4e5;color:#7a4300;border:1px solid #f1d9b5;white-space:nowrap}
+
+/* ---------- In sổ theo tuần ---------- */
+.print-preview{border:1px solid var(--line);border-radius:10px;padding:12px;max-height:45vh;overflow:auto;background:#fff;margin-top:12px}
+.print-preview h3,.print-preview h2{color:#000}
+.print-head{text-align:center;margin-bottom:10px}
+.print-head h2{margin:4px 0;font-size:18px}
+.print-unit{font-weight:650;text-transform:uppercase;font-size:14px}
+.print-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:14px}
+.print-table th,.print-table td{border:1px solid #777;padding:4px 5px;text-align:left;vertical-align:top;color:#000;font-size:13px}
+.print-table th{font-weight:650;background:#f0f0f0}
+#printArea{display:none}
+@media print{
+  @page{size:A4 landscape;margin:12mm}
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{display:block;position:absolute;left:0;top:0;width:100%;color:#000;background:#fff}
+  #printArea h3{font-size:14px;margin:12px 0 4px;color:#000}
+  .print-table tr{page-break-inside:avoid}
+}
