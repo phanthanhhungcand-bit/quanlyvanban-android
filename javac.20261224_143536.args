@@ -1,0 +1,6 @@
+-Xlint:none
+-d
+/tmp/jc
+-sourcepath
+/dev/null
+app/src/main/java/vn/qlvb/app/MainActivity.java

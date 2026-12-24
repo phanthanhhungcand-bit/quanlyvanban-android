@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a5f">
+<meta name="description" content="Quản lý văn bản đến, văn bản đi và công việc, chạy offline trên máy tính bảng.">
+<title>Quản lý văn bản &amp; công việc</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1 id="pageTitle">Tổng quan</h1>
+  <button class="icon-btn" data-act="data" title="Dữ liệu và sao lưu" aria-label="Dữ liệu và sao lưu">Dữ liệu</button>
+</header>
+
+<main id="view"></main>
+
+<nav class="tabbar" aria-label="Điều hướng chính">
+  <button data-tab="dash"><span class="ico">&#9783;</span><span>Tổng quan</span></button>
+  <button data-tab="incoming"><span class="ico">&#8595;</span><span>Văn bản đến</span></button>
+  <button data-tab="outgoing"><span class="ico">&#8593;</span><span>Văn bản đi</span></button>
+  <button data-tab="tasks"><span class="ico">&#10003;</span><span>Công việc</span></button>
+  <button data-tab="catalog"><span class="ico">&#9776;</span><span>Danh mục</span></button>
+</nav>
+
+<dialog id="dlg" aria-modal="true"></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fileIn" hidden>
+
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
