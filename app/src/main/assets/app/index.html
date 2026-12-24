@@ -29,8 +29,14 @@
 <dialog id="dlg" aria-modal="true"></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <input type="file" id="fileIn" hidden>
+<input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+<input type="file" id="docIn" accept=".pdf,.docx,image/*" hidden>
 
 <script src="vendor/xlsx.full.min.js"></script>
+<script src="vendor/tesseract/tesseract.min.js"></script>
+<script src="vendor/pdfjs/pdf.min.js"></script>
+<script src="vendor/mammoth/mammoth.browser.min.js"></script>
+<script src="extract.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

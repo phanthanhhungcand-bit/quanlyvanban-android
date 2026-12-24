@@ -242,10 +242,10 @@ function toolbarHTML(v) {
       ${options.map((o) => `<option value="${esc(o)}"${f[key] === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}
     </select>`;
   if (v === 'incoming') {
-    return `<div class="toolbar">${search}${sel('loai', 'Tất cả loại', S.docTypes)}${sel('mucDo', 'Mọi mức độ', S.priorities)}${sel('st', 'Mọi tình trạng', IN_ST)}<button class="primary" data-act="new" data-kind="incoming">+ Thêm</button></div>`;
+    return `<div class="toolbar">${search}${sel('loai', 'Tất cả loại', S.docTypes)}${sel('mucDo', 'Mọi mức độ', S.priorities)}${sel('st', 'Mọi tình trạng', IN_ST)}<button data-act="scan" data-kind="incoming">Trích xuất</button><button class="primary" data-act="new" data-kind="incoming">+ Thêm</button></div>`;
   }
   if (v === 'outgoing') {
-    return `<div class="toolbar">${search}${sel('loai', 'Tất cả loại', S.docTypes)}${sel('mucDo', 'Mọi mức độ', S.priorities)}${sel('st', 'Mọi trạng thái', OUT_ST)}<button class="primary" data-act="new" data-kind="outgoing">+ Thêm</button></div>`;
+    return `<div class="toolbar">${search}${sel('loai', 'Tất cả loại', S.docTypes)}${sel('mucDo', 'Mọi mức độ', S.priorities)}${sel('st', 'Mọi trạng thái', OUT_ST)}<button data-act="scan" data-kind="outgoing">Trích xuất</button><button class="primary" data-act="new" data-kind="outgoing">+ Thêm</button></div>`;
   }
   return `<div class="toolbar">${search}${sel('st', 'Mọi trạng thái', TASK_ST)}${sel('nguon', 'Mọi nguồn', ['Văn bản đến', 'Văn bản đi', 'Độc lập'])}<button class="primary" data-act="new" data-kind="tasks">+ Công việc</button></div>`;
 }
@@ -339,6 +339,7 @@ function openDetail(kind, id) {
         ${kv('Đơn vị xử lý', d.donViXuLy)}${kv('Cán bộ phụ trách', d.canBo)}${kv('Hạn xử lý', fmtDate(d.hanXuLy))}
         ${kv('Tình trạng', st)}${kv('Vị trí / link file gốc', d.fileLink)}${kv('Ghi chú', d.ghiChu)}
       </dl>
+      ${d.noiDungGoc ? `<h2>Nội dung đã trích xuất</h2><pre class="raw">${esc(d.noiDungGoc)}</pre>` : ''}
       <h2>Công việc từ văn bản này (${tasks.length})</h2>
       ${tasks.map(miniTask).join('') || '<p class="muted">Chưa giao công việc nào.</p>'}`,
       `<button data-act="closeDlg">Đóng</button>
@@ -484,8 +485,8 @@ function datalists() {
   return list('staff', names) + list('units', S.units);
 }
 
-function openForm(kind, id = null, pre = {}) {
-  formCtx = { kind, id };
+function openForm(kind, id = null, pre = {}, notice = '') {
+  formCtx = { kind, id, extra: null };
   const rec = id ? S[LISTS[kind]].find((x) => x.id === id) : null;
   let values = rec ? { ...rec } : { ...(DEFAULTS[kind] ? DEFAULTS[kind]() : {}), ...pre };
   if (kind === 'tasks') {
@@ -493,7 +494,7 @@ function openForm(kind, id = null, pre = {}) {
   }
   const title = (rec ? 'Sửa ' : 'Thêm ') + LABEL[kind];
   openDialog(
-    `<h3>${title}</h3><form id="frm" class="grid2" autocomplete="off" style="margin-top:14px">
+    `<h3>${title}</h3>${notice}<form id="frm" class="grid2" autocomplete="off" style="margin-top:14px">
        ${FIELDS[kind].map((f) => fieldHTML(f, values[f.k])).join('')}
      </form>${datalists()}`,
     `<button type="button" data-act="closeDlg">Hủy</button>
@@ -543,6 +544,14 @@ function submitForm() {
     delete v.ref;
     if (v.trangThai === 'Hoàn thành') { v.tienDo = 100; v.ngayHoanThanh = v.ngayHoanThanh || todayStr(); }
     else v.ngayHoanThanh = '';
+  }
+  if (formCtx.extra) Object.assign(v, formCtx.extra);
+  if (!id && (kind === 'incoming' || kind === 'outgoing')) {
+    const key = kind === 'incoming' ? dupKey(v.soKyHieu, v.ngayDen, v.coQuanGui) : dupKey(v.soKyHieu, v.ngayDi, v.coQuanNhan);
+    const exists = kind === 'incoming'
+      ? S.incoming.some((x) => dupKey(x.soKyHieu, x.ngayDen, x.coQuanGui) === key)
+      : S.outgoing.some((x) => dupKey(x.soKyHieu, x.ngayDi, x.coQuanNhan) === key);
+    if (exists) { toast('Văn bản này đã có (trùng số, ngày và cơ quan), không lưu lại.', true); return; }
   }
   (LEARN[kind] || []).forEach(([list, key]) => addUnique(S[list], v[key]));
   upsert(kind, id, v);
@@ -922,6 +931,57 @@ function onFilePicked(input) {
   else reader.readAsText(file, 'utf-8');
 }
 
+/* ================= Trích xuất văn bản từ ảnh / PDF / DOCX ================= */
+let scanKind = 'incoming';
+let scanSeq = 0;
+
+function openScanChoice(kind) {
+  scanKind = kind;
+  openDialog(`
+    <h3>Trích xuất ${LABEL[kind]}</h3>
+    <p class="muted">Chụp ảnh văn bản hoặc chọn file PDF, DOCX, ảnh có sẵn. Ứng dụng tự đọc và điền số, cơ quan ban hành, ngày ban hành và trích yếu. Bạn kiểm tra lại rồi mới lưu.</p>
+    <div class="actions-col">
+      <button class="primary" data-act="scanCamera" data-kind="${kind}">Chụp ảnh bằng camera</button>
+      <button data-act="scanFile" data-kind="${kind}">Chọn file PDF / DOCX / ảnh</button>
+    </div>
+    <p class="muted">Mẹo: chụp thẳng, đủ sáng, chụp hết phần đầu trang (quốc hiệu, số, ngày). Ảnh đọc được chữ tiếng Việt nên nhận dạng sẽ chính xác hơn khi chữ rõ nét.</p>`,
+    `<button data-act="closeDlg">Đóng</button>`);
+}
+
+async function runExtract(file, kind) {
+  if (!window.Extract) { toast('Chưa tải được bộ trích xuất.', true); return; }
+  if (file.size > 10 * 1024 * 1024) { toast('File vượt quá 10 MB.', true); return; }
+  const seq = ++scanSeq;
+  openDialog(`<h3>Đang trích xuất…</h3>
+    <p id="scanMsg" class="lead">Bắt đầu đọc “${esc(file.name || 'ảnh chụp')}”…</p>
+    <p class="muted">Ảnh chụp có thể mất 10–40 giây. Hãy giữ máy đứng yên.</p>`,
+    `<button data-act="closeDlg">Hủy</button>`);
+  const setMsg = (m) => { const el = $('#scanMsg'); if (el && seq === scanSeq) el.textContent = m; };
+  try {
+    const raw = await window.Extract.extractText(file, setMsg);
+    if (seq !== scanSeq || !dlg.open) return; // người dùng đã hủy
+    const p = window.Extract.parseDoc(raw);
+    openExtractForm(kind, p, raw, file.name || 'ảnh chụp');
+  } catch (err) {
+    console.error(err);
+    if (seq === scanSeq && dlg.open) dlg.close();
+    toast('Không trích xuất được: ' + (err && err.message ? err.message : err), true);
+  }
+}
+
+function openExtractForm(kind, p, raw, fileName) {
+  const today = todayStr();
+  const pre = kind === 'incoming'
+    ? { ngayDen: today, ngayVB: p.ngayVB, soKyHieu: p.soKyHieu, coQuanGui: p.coQuanGui, trichYeu: p.trichYeu, loai: p.loai, mucDo: p.mucDo }
+    : { ngayDi: today, ngayKy: p.ngayVB, soKyHieu: p.soKyHieu, donViSoanThao: p.coQuanGui, trichYeu: p.trichYeu, loai: p.loai, mucDo: p.mucDo, trangThai: 'Chưa gửi' };
+  const miss = p.thieu.length
+    ? `<p class="lead" style="color:var(--amber)">Chưa đọc được: <b>${esc(p.thieu.join(', '))}</b>. Hãy điền thủ công.</p>`
+    : '';
+  const notice = `<div class="notice">Đã trích xuất từ “${esc(fileName)}”. Hãy kiểm tra từng trường, đặc biệt số và trích yếu, trước khi lưu.</div>${miss}`;
+  openForm(kind, null, pre, notice);
+  formCtx.extra = { noiDungGoc: String(raw || '').slice(0, 4000), nguonTrichXuat: fileName };
+}
+
 /* ================= Hành động & sự kiện ================= */
 const ACT = {
   new: (ds) => openForm(ds.kind),
@@ -929,7 +989,10 @@ const ACT = {
   view: (ds) => openDetail(ds.kind, ds.id),
   del: (ds) => removeRecord(ds.kind, ds.id),
   addTask: (ds) => openForm('tasks', null, { refKind: ds.kind === 'incoming' ? 'in' : 'out', refId: ds.id }),
-  closeDlg: () => { pendingYes = null; if (dlg.open) dlg.close(); },
+  closeDlg: () => { pendingYes = null; scanSeq++; if (dlg.open) dlg.close(); },
+  scan: (ds) => openScanChoice(ds.kind),
+  scanCamera: (ds) => { scanKind = ds.kind; $('#camIn').click(); },
+  scanFile: (ds) => { scanKind = ds.kind; $('#docIn').click(); },
   confirmYes: () => { const f = pendingYes; pendingYes = null; if (dlg.open) dlg.close(); if (f) f(); },
   chipAdd: (ds) => chipAdd(ds.list),
   chipDel: (ds) => chipDel(ds.list, ds.val),
@@ -956,6 +1019,12 @@ document.addEventListener('click', (e) => {
 document.addEventListener('change', (e) => {
   const t = e.target;
   if (t.id === 'fileIn') { onFilePicked(t); return; }
+  if (t.id === 'camIn' || t.id === 'docIn') {
+    const f = t.files && t.files[0];
+    t.value = '';
+    if (f) runExtract(f, scanKind);
+    return;
+  }
   if (t.dataset && t.dataset.filter && ui[view]) { ui[view][t.dataset.filter] = t.value; drawList(); return; }
   if (t.dataset && t.dataset.change === 'taskStatus') setTaskStatus(t.dataset.id, t.value);
 });
@@ -976,7 +1045,7 @@ window.qlvbBack = () => {
   return false;
 };
 
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && location.hostname !== 'appassets.androidplatform.net') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
