@@ -3,6 +3,17 @@
 Ứng dụng là vỏ WebView bọc giao diện web (thư mục `app/src/main/assets/app`).
 Chạy hoàn toàn offline, không có quyền Internet. Dữ liệu lưu trên máy.
 
+## Phiên bản 2.0
+- Tên ứng dụng: **Quản lý văn bản 2.0**, mã ứng dụng `vn.qlvb.app2`, file `QuanLyVanBan-2.0.apk`.
+- Cài **song song** với bản 1.x (khác mã ứng dụng), nên không ghi đè bản cũ.
+- Dữ liệu không tự chuyển từ bản cũ. Hãy xuất sao lưu JSON ở bản cũ, rồi khôi phục ở bản 2.0.
+- Tính năng mới: **Trích xuất** ở Văn bản đến/đi. Chụp ảnh văn bản bằng camera hoặc chọn PDF, DOCX, ảnh; ứng dụng tự điền số/ký hiệu, cơ quan ban hành, ngày ban hành, trích yếu để bạn kiểm tra trước khi lưu. Nhận dạng chữ chạy offline bằng Tesseract (dữ liệu tiếng Việt đi kèm trong `vendor/tesseract/lang`).
+
+### Gỡ bản cũ trên máy tính bảng
+1. Mở **Cài đặt → Ứng dụng → Văn bản & Công việc** (bản 1.x).
+2. Bấm **Gỡ cài đặt**. Dữ liệu của bản cũ sẽ mất, nên chỉ gỡ sau khi đã xuất sao lưu JSON và khôi phục trong bản 2.0.
+3. Xóa file `app-debug.apk` hoặc `QuanLyVanBan.apk` cũ trong thư mục Tải xuống nếu còn.
+
 ## Cách tạo file APK (làm một lần, khoảng 10–15 phút)
 
 1. Cài **Android Studio** (bản mới, có sẵn JDK 17 và Android SDK).
