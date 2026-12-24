@@ -404,6 +404,7 @@ function renderDash() {
     .sort((a, b) => (a.ngay + (a.gio || '')).localeCompare(b.ngay + (b.gio || '')));
   const stat = (label, n, cls = '') => `<div class="stat ${cls}"><b>${n}</b><span>${label}</span></div>`;
   return `
+    <div class="quick"><button class="primary big" data-act="scanCamera" data-kind="incoming">📷 Chụp văn bản đến để nhập tự động</button></div>
     <section class="stats">
       ${stat('Văn bản đến', S.incoming.length)}
       ${stat('Văn bản đi', S.outgoing.length)}
@@ -429,7 +430,8 @@ function renderDash() {
     ${meets.length
       ? `<div class="cards">${meets.map(meetingCard).join('')}</div>`
       : emptyHTML('Không có lịch họp trong 7 ngày tới.')}
-    <p class="muted" style="margin-top:18px">Có ${ag.length} việc đang mở có hạn xử lý. Chạm vào một việc để xem chi tiết.</p>`;
+    <p class="muted" style="margin-top:18px">Có ${ag.length} việc đang mở có hạn xử lý. Chạm vào một việc để xem chi tiết.</p>
+    <p class="muted" style="font-size:13px">Quản lý văn bản 2.1</p>`;
 }
 
 /* ================= Danh sách có lọc ================= */
@@ -444,7 +446,7 @@ function toolbarHTML(v) {
       ${options.map((o) => `<option value="${esc(o)}"${f[key] === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}
     </select>`;
   if (v === 'incoming') {
-    return `<div class="toolbar">${search}${sel('loai', 'Tất cả loại', S.docTypes)}${sel('mucDo', 'Mọi mức độ', S.priorities)}${sel('st', 'Mọi tình trạng', IN_ST)}<button data-act="scan" data-kind="incoming">Trích xuất</button><button class="primary" data-act="new" data-kind="incoming">+ Thêm</button></div>`;
+    return `<div class="toolbar">${search}${sel('loai', 'Tất cả loại', S.docTypes)}${sel('mucDo', 'Mọi mức độ', S.priorities)}${sel('st', 'Mọi tình trạng', IN_ST)}<button class="primary" data-act="scanCamera" data-kind="incoming">📷 Chụp văn bản đến</button><button data-act="scan" data-kind="incoming">Trích xuất từ file</button><button data-act="new" data-kind="incoming">+ Thêm</button></div>`;
   }
   if (v === 'outgoing') {
     return `<div class="toolbar">${search}${sel('loai', 'Tất cả sổ', S.docTypes)}${sel('mucDo', 'Mọi mức độ', S.priorities)}${sel('st', 'Mọi trạng thái', OUT_ST)}<button data-act="scan" data-kind="outgoing">Trích xuất</button><button data-act="print">In sổ tuần</button><button data-act="secretView">Sổ mật</button><button class="primary" data-act="new" data-kind="outgoing">+ Thêm</button></div>`;
@@ -466,7 +468,7 @@ function drawList() {
       .filter((d) => (!f.loai || d.loai === f.loai) && (!f.mucDo || d.mucDo === f.mucDo) && (!f.st || incomingStatus(d) === f.st) && hit(d))
       .sort((a, b) => (b.ngayDen || '').localeCompare(a.ngayDen || '') || (b.soDen || 0) - (a.soDen || 0));
     html = rows.map(incomingCard).join('');
-    if (!rows.length) html = emptyHTML(S.incoming.length ? 'Không có văn bản khớp bộ lọc.' : 'Chưa có văn bản đến. Bấm “Trích xuất” để chụp ảnh văn bản, hoặc “+ Thêm”.');
+    if (!rows.length) html = emptyHTML(S.incoming.length ? 'Không có văn bản khớp bộ lọc.' : 'Chưa có văn bản đến. Bấm “📷 Chụp văn bản đến” để chụp ảnh văn bản và tự điền thông tin, hoặc “+ Thêm” để nhập tay.');
   } else if (view === 'outgoing') {
     const rows = S.outgoing
       .filter((d) => (!f.loai || d.loai === f.loai) && (!f.mucDo || d.mucDo === f.mucDo) && (!f.st || d.trangThai === f.st) && hit(d))
@@ -1463,6 +1465,7 @@ function openData() {
   const n = (k) => (S[k] || []).length;
   openDialog(`
     <h3>Dữ liệu &amp; sao lưu</h3>
+    <p class="muted" style="margin:4px 0 0">Quản lý văn bản 2.1</p>
     <p class="muted">Dữ liệu được lưu ngay trên máy này. Nên xuất sao lưu định kỳ.</p>
     <p>Văn bản đến <b>${n('incoming')}</b> · Văn bản đi <b>${n('outgoing')}</b> · Văn bản mật <b>${n('secret')}</b> · Công việc <b>${n('tasks')}</b> · Lịch họp <b>${n('meetings')}</b> · Cán bộ <b>${n('staff')}</b></p>
     <div class="actions-col">
