@@ -449,7 +449,7 @@ function toolbarHTML(v) {
     return `<div class="toolbar">${search}${sel('loai', 'Tất cả loại', S.docTypes)}${sel('mucDo', 'Mọi mức độ', S.priorities)}${sel('st', 'Mọi tình trạng', IN_ST)}<button class="primary" data-act="scanCamera" data-kind="incoming">📷 Chụp văn bản đến</button><button data-act="scan" data-kind="incoming">Trích xuất từ file</button><button data-act="new" data-kind="incoming">+ Thêm</button></div>`;
   }
   if (v === 'outgoing') {
-    return `<div class="toolbar">${search}${sel('loai', 'Tất cả sổ', S.docTypes)}${sel('mucDo', 'Mọi mức độ', S.priorities)}${sel('st', 'Mọi trạng thái', OUT_ST)}<button data-act="scan" data-kind="outgoing">Trích xuất</button><button data-act="print">In sổ tuần</button><button data-act="secretView">Sổ mật</button><button class="primary" data-act="new" data-kind="outgoing">+ Thêm</button></div>`;
+    return `<div class="toolbar">${search}${sel('loai', 'Tất cả sổ', S.docTypes)}${sel('mucDo', 'Mọi mức độ', S.priorities)}${sel('st', 'Mọi trạng thái', OUT_ST)}<button data-act="scan" data-kind="outgoing">Trích xuất</button><button data-act="settings">Mật khẩu &amp; cài đặt sổ</button><button data-act="print">In sổ tuần</button><button data-act="secretView">Sổ mật</button><button class="primary" data-act="new" data-kind="outgoing">+ Thêm</button></div>`;
   }
   return `<div class="toolbar">${search}${sel('st', 'Mọi trạng thái', TASK_ST)}${sel('nguon', 'Mọi nguồn', ['Văn bản đến', 'Văn bản đi', 'Độc lập'])}<button data-act="meetingsView">Lịch họp</button><button class="primary" data-act="new" data-kind="tasks">+ Công việc</button></div>`;
 }
@@ -493,7 +493,8 @@ function drawList() {
 /* ================= Sổ văn bản mật ================= */
 function renderSecret() {
   if (!hasSecretPw()) {
-    return `<div class="notice">Chưa đặt mật khẩu sổ văn bản mật. Mở <b>Dữ liệu → Cài đặt sổ</b> để đặt mật khẩu trước khi lập văn bản mật.</div>`;
+    return `<div class="notice">Chưa đặt mật khẩu sổ văn bản mật. Đặt mật khẩu trước khi lập văn bản mật.</div>
+      <div class="toolbar"><button class="primary" data-act="settings">Đặt mật khẩu sổ mật</button></div>`;
   }
   const panel = SECRET_KEY
     ? `<div class="toolbar"><span class="muted">Sổ đang mở, tự khóa sau 10 phút không thao tác.</span><button data-act="lock">Khóa sổ</button><button class="primary" data-act="newSecret">+ Văn bản mật</button></div>`
@@ -944,25 +945,27 @@ function openSettings() {
   const off = (b) => Number((S.settings.offset || {})[offsetKey(false, b, nam)] || 0);
   const offRows = S.docTypes.map((b) => `<label class="fld"><span>${esc(b)} (${esc(prefixOf(b))})</span>
       <input type="number" min="0" name="off|${esc(b)}" value="${off(b)}"></label>`).join('');
-  openDialog(`<h3>Cài đặt sổ</h3>
+  openDialog(`<h3>Cài đặt sổ và mật khẩu</h3>
     <form id="frmCD" class="grid2" autocomplete="off">
-      <label class="fld"><span>Ký hiệu đơn vị (sau dấu /)</span><input name="viet" value="${esc(S.settings.viet)}"></label>
-      <label class="fld wide"><span>Tên đơn vị (in trên sổ)</span><input name="ten" value="${esc(S.settings.ten)}"></label>
-      <div class="wide"><h2>Số đã cấp trước khi dùng phần mềm (năm ${nam})</h2>
-        <p class="muted">Ghi số cuối đã cấp của từng sổ. Văn bản mới sẽ nhận số tiếp theo.</p></div>
-      ${offRows}
-      <div class="wide"><h2>Mật khẩu cấp số</h2>
+      <div class="wide"><p class="notice" style="margin:0">Sổ văn bản đến không có mật khẩu. Sổ văn bản đi và sổ văn bản mật mỗi sổ có mật khẩu riêng, đặt ở hai mục bên dưới.</p></div>
+      <div class="wide"><h2>1. Mật khẩu sổ văn bản đi (cấp số)</h2>
         ${hasNumPw()
           ? '<p class="muted">Đã đặt. Muốn đổi thì nhập mật khẩu hiện tại.</p><label class="fld wide"><span>Mật khẩu cấp số hiện tại</span><input type="password" name="numCu" autocomplete="off"></label>'
-          : '<p class="muted">Chưa đặt. Cần đặt để sửa được số văn bản đi đã cấp.</p>'}</div>
+          : '<p class="muted">Chưa đặt. Mật khẩu này dùng để sửa số của văn bản đi đã cấp. Tối thiểu 10 ký tự, gồm ít nhất 3 loại: chữ thường, chữ hoa, số, ký tự đặc biệt.</p>'}</div>
       <label class="fld"><span>${hasNumPw() ? 'Mật khẩu cấp số mới' : 'Mật khẩu cấp số'}</span><input type="password" name="num1" autocomplete="new-password"></label>
       <label class="fld"><span>Nhập lại</span><input type="password" name="num2" autocomplete="new-password"></label>
-      <div class="wide"><h2>Mật khẩu sổ văn bản mật</h2>
+      <div class="wide"><h2>2. Mật khẩu sổ văn bản mật</h2>
         ${hasSecretPw()
           ? '<p class="muted">Đã đặt. Đổi mật khẩu sẽ mã hóa lại toàn bộ sổ mật.</p><label class="fld wide"><span>Mật khẩu sổ mật hiện tại</span><input type="password" name="secCu" autocomplete="off"></label>'
           : '<p class="muted">Chưa đặt. Tối thiểu 10 ký tự, gồm ít nhất 3 loại: chữ thường, chữ hoa, số, ký tự đặc biệt. Ứng dụng không lưu mật khẩu; quên mật khẩu thì không đọc lại được sổ mật.</p>'}</div>
       <label class="fld"><span>${hasSecretPw() ? 'Mật khẩu sổ mật mới' : 'Mật khẩu sổ mật'}</span><input type="password" name="sec1" autocomplete="new-password"></label>
       <label class="fld"><span>Nhập lại</span><input type="password" name="sec2" autocomplete="new-password"></label>
+      <div class="wide"><h2>3. Số đã cấp trước khi dùng phần mềm (năm ${nam})</h2>
+        <p class="muted">Ghi số cuối đã cấp của từng sổ. Văn bản mới sẽ nhận số tiếp theo.</p></div>
+      ${offRows}
+      <div class="wide"><h2>4. Đơn vị</h2></div>
+      <label class="fld"><span>Ký hiệu đơn vị (sau dấu /)</span><input name="viet" value="${esc(S.settings.viet)}"></label>
+      <label class="fld"><span>Tên đơn vị (in trên sổ)</span><input name="ten" value="${esc(S.settings.ten)}"></label>
     </form>`,
     `<button data-act="closeDlg">Hủy</button><button class="primary" data-act="saveSettings">Lưu cài đặt</button>`);
 }

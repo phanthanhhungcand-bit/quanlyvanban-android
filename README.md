@@ -6,6 +6,8 @@ Chạy hoàn toàn offline, không có quyền Internet. Dữ liệu lưu trên 
 ## Phiên bản 2.2
 - Tên ứng dụng: **Quản lý văn bản 2.2**, mã ứng dụng `vn.qlvb.app22`, file `QuanLyVanBan-2.2.apk`, thẻ phát hành `apk-v2.2`.
 - Nội dung giống bản 2.1, với nút **📷 Chụp văn bản đến** nằm ngay trên thanh công cụ Văn bản đến và trên trang Tổng quan.
+- Có nút **Cài đặt sổ** ở thanh trên cùng: đặt mật khẩu sổ văn bản đi (cấp số) và mật khẩu sổ văn bản mật. Sổ văn bản đến không có mật khẩu.
+- Cài đè được lên bản 2.2 đã cài trước đó (mã phiên bản 6), dữ liệu được giữ nguyên.
 - Bản 2.1 (`vn.qlvb.app21`, thẻ `apk-v2.1`) vẫn giữ nguyên và cài song song được. Dữ liệu không tự chuyển giữa các bản: xuất sao lưu JSON rồi khôi phục.
 
 ## Phiên bản 2.1
